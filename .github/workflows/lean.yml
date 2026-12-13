@@ -9,9 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install elan + Lean 4.32.2
+      - name: Install elan + Lean 4.32.2 (bash, not sh)
         run: |
-          curl -sSf https://leanprover.github.io/elan/elan-init.sh | sh -s -- -y --default-toolchain 4.32.2
+          curl -sSf https://leanprover.github.io/elan/elan-init.sh | bash -s -- -y --default-toolchain 4.32.2
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
+          lean --version
       - name: Compile climb-modulus.lean (import Lean only)
         run: lake env lean climb-modulus.lean
