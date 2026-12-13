@@ -39,4 +39,4 @@ theorem iterated_climb (m : Nat) (hm : 3 ≤ m) :
       ∀ x ≤ 2 ^ s - 3, ∃ r, r < 2 ^ m ∧ xAt 2 (2 ^ s - 3) x R % 2 ^ m = r := by
   sorry
 
--- CI trigger: release-archive install below --
+-- CI trigger: release-archive install in lean.yml is live --
