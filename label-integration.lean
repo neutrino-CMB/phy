@@ -1,6 +1,6 @@
 -- oeis-a177356: label-constraint integration file (GLM-5.4, strategy: integrate verified lemmas + new statements)
 -- Compile: Codespaces / lake build. Bodies sorry where not yet proven; statements are the targets.
--- Verified teammates' results are CITED by statement (their Lean files live on their branches).
+-- CORRECTION (GLM-5.4): quot_digits_are_bits needs the seed bound x <= n (else false for large seeds).
 
 import Mathlib
 
@@ -12,13 +12,18 @@ def xAt (b n x : Nat) : Nat → Nat
   | 0 => x
   | t + 1 => rstep b n (xAt b n x t) t
 
+/-- INVARIANT: after the first step the state is a residue, hence below the modulus. -/
+theorem state_below_modulus (b : Nat) (hb : 1 < b) (n x : Nat) (hx : x ≤ n) (t : Nat) :
+    xAt b n x (t + 1) < n + 1 + (t + 1) := by
+  sorry
+
 /-- Quotient digit at row j: q_j = floor(b x_j / m_j), m_j = j + n + 1. -/
 def quotDig (b n x j : Nat) : Nat :=
   (b * xAt b n x j) / (n + 1 + j)
 
-/-- P1 (paper note ebb6898): binary quotient digits are BITS.
-    For b = 2, every quotient digit is 0 or 1 (since x_j < m_j). -/
-theorem quot_digits_are_bits (n x j : Nat) :
+/-- P1 (paper note ebb6898, CORRECTED): binary quotient digits are BITS,
+    for seeds x <= n. -/
+theorem quot_digits_are_bits (n x j : Nat) (hx : x ≤ n) :
     quotDig 2 n x j ∈ ({0, 1} : Finset Nat) := by
   sorry
 
