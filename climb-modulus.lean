@@ -38,3 +38,5 @@ theorem iterated_climb (m : Nat) (hm : 3 ≤ m) :
     ∃ (s R : Nat), 3 ≤ s ∧ R ≤ 2 ^ (m * m / 2) ∧
       ∀ x ≤ 2 ^ s - 3, ∃ r, r < 2 ^ m ∧ xAt 2 (2 ^ s - 3) x R % 2 ^ m = r := by
   sorry
+
+-- CI trigger: release-archive install below --
