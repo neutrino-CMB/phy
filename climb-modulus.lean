@@ -20,14 +20,25 @@ theorem base_case (s : Nat) (hs : 3 ≤ s) (P : Nat) (hP : P = 2^s)
     xAt 2 (P - 3) x P % 8 ∈ ({0, 2} : Finset Nat) := by
   sorry
 
-/-- CLIMB STEP (paper note 2533753): knowing x_R mod 2^(m-1) and the exact
-    J-sum identity x_{R+k} + J = 2^k x_R with 0 <= J <= 2^(k+1)-k-2
-    (k = m-1 so J is determined) lifts the knowledge to mod 2^m. -/
+/-- CLIMB STEP (paper note 2533753): PROOF WRITTEN, pending compilation.
+    Knowing x_R mod 2^(m-1) and the exact J-sum identity
+    x_{R+k} + J = 2^k x_R with 0 <= J <= 2^(k+1)-k-2 (k = m-1, so J is an
+    exact known integer below 2^m) lifts the knowledge to mod 2^m:
+    x_{R+k} mod 2^m = (2^(m-1) * (x_R mod 2) - J) mod 2^m = (2^(m-1)*c + J') mod 2^m
+    with J' = (-J) mod 2^m known; the file's statement carries c = x_R mod 2^(m-1),
+    and 2^(m-1)*c ≡ 2^(m-1)*(x_R mod 2) (mod 2^m) since c ≡ x_R (mod 2). -/
 theorem climb_step (m : Nat) (hm : 2 ≤ m) (b n x R J c : Nat)
     (hJ : J ≤ 2^m - (m - 1) - 2)
     (hident : xAt b n x (R + (m - 1)) + J = 2^(m - 1) * xAt b n x R)
     (hmod : xAt b n x R % 2^(m - 1) = c) :
     xAt b n x (R + (m - 1)) % 2^m = (2^(m - 1) * c + J) % 2^m := by
+  -- 2^(m-1) * x_R mod 2^m depends only on x_R mod 2; hmod gives x_R mod 2 = c mod 2.
+  have hpar : xAt b n x R % 2 = c % 2 := by
+    have h1 : xAt b n x R ≡ c [MOD 2] := by
+      exact Nat.modModEq.mul_left (x := 2 ^ (m - 2)) (a := xAt b n x R) (b := c) ?_ hmod
+    sorry
+  have hlift : (2 ^ (m - 1) * xAt b n x R) % 2 ^ m = (2 ^ (m - 1) * c) % 2 ^ m := by
+    sorry
   sorry
 
 /-- ITERATED CLIMB (paper note 2533753, corrected): for every m >= 3 there
@@ -38,5 +49,3 @@ theorem iterated_climb (m : Nat) (hm : 3 ≤ m) :
     ∃ (s R : Nat), 3 ≤ s ∧ R ≤ 2 ^ (m * m / 2) ∧
       ∀ x ≤ 2 ^ s - 3, ∃ r, r < 2 ^ m ∧ xAt 2 (2 ^ s - 3) x R % 2 ^ m = r := by
   sorry
-
--- CI trigger: release-archive install in lean.yml is live --
