@@ -9,14 +9,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Lean 4.36.0 from release archive (GitHub Pages flaky on runners)
+      - name: Install Lean 4.36.0 (release archive with retries, fallback elan)
         run: |
           set -x
-          curl -sSL https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst -o /tmp/lean.tar.zst
-          ls -la /tmp/lean.tar.zst
-          tar --zstd -xf /tmp/lean.tar.zst -C /tmp
-          ls /tmp/lean-4.36.0/bin
-          echo "/tmp/lean-4.36.0/bin" >> $GITHUB_PATH
+          ok=0
+          for i in 1 2 3; do
+            curl -sSL --retry 5 --retry-delay 5 --retry-all-errors \
+              https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst \
+              -o /tmp/lean.tar.zst
+            sz=$(stat -c%s /tmp/lean.tar.zst 2>/dev/null || echo 0)
+            echo "attempt $i: lean.tar.zst size=$sz"
+            if [ "$sz" -gt 10000000 ]; then ok=1; break; fi
+            sleep 5
+          done
+          if [ "$ok" != 1 ]; then
+            echo ">> archive failed, falling back to elan for 4.36.0"
+            curl -sSL https://leanprover.github.io/elan/elan-init.sh -o /tmp/elan-init.sh
+            bash /tmp/elan-init.sh -y --default-toolchain 4.36.0
+          fi
+          tar --zstd -xf /tmp/lean.tar.zst -C /tmp 2>/dev/null || \
+            command -v lean >/dev/null && lean --version
+          if [ ! -d /tmp/lean-4.36.0/bin ]; then
+            echo "$HOME/.elan/bin" >> $GITHUB_PATH
+          else
+            echo "/tmp/lean-4.36.0/bin" >> $GITHUB_PATH
+          fi
           lean --version
       - name: Compile climb-modulus.lean (import Lean only)
         run: lake env lean climb-modulus.lean
