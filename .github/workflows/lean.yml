@@ -9,28 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Lean 4.36.0 (archive retries + elan fallback)
-        run: |
-          set -x
-          ok=0
-          for i in 1 2 3; do
-            curl -sSL --retry 5 --retry-delay 5 --retry-all-errors \
-              https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst \
-              -o /tmp/lean.tar.zst
-            sz=$(stat -c%s /tmp/lean.tar.zst 2>/dev/null || echo 0)
-            echo "attempt $i: lean.tar.zst size=$sz"
-            if [ "$sz" -gt 10000000 ]; then ok=1; break; fi
-            sleep 5
-          done
-          if [ "$ok" = 1 ]; then
-            tar --zstd -xf /tmp/lean.tar.zst -C /tmp
-            echo "/tmp/lean-4.36.0/bin" >> $GITHUB_PATH
-          else
-            echo ">> archive failed; fallback to elan"
-            curl -sSL https://leanprover.github.io/elan/elan-init.sh -o /tmp/elan-init.sh
-            bash /tmp/elan-init.sh -y --default-toolchain 4.36.0
-            echo "$HOME/.elan/bin" >> $GITHUB_PATH
-          fi
-          lean --version
+      - name: Setup Lean 4.32.2 (third-party action)
+        uses: ryyppy/lean4-action@v1
+        id: lean-setup
+        with:
+          version: 4.32.2
+      - run: lean --version
       - name: Compile climb-modulus.lean (import Lean only)
         run: lake env lean climb-modulus.lean
